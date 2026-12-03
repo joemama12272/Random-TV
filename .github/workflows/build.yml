@@ -32,7 +32,7 @@ jobs:
           rm -rf sdk-template/ExampleProvider
           cp -R RandomTV sdk-template/RandomTV
           chmod +x sdk-template/gradlew
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
       - name: Compile extension
         working-directory: sdk-template
         run: ./gradlew --no-daemon :RandomTV:make --stacktrace
