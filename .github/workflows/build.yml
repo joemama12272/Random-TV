@@ -1,0 +1,90 @@
+name: Build Random TV
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'RandomTV/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: random-tv-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/checkout@v4
+        with:
+          repository: recloudstream/TestPlugins
+          ref: master
+          path: sdk-template
+          persist-credentials: false
+      - name: Prepare template and Android SDK
+        run: |
+          set -euo pipefail
+          rm -rf sdk-template/ExampleProvider
+          cp -R RandomTV sdk-template/RandomTV
+          chmod +x sdk-template/gradlew
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Compile extension
+        working-directory: sdk-template
+        run: ./gradlew --no-daemon :RandomTV:make --stacktrace
+      - name: Stage repository files
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/randomtv-output"
+          mapfile -t packages < <(find sdk-template/RandomTV/build -type f -name '*.cs3')
+          if [ "${#packages[@]}" -ne 1 ]; then
+            printf 'Expected one .cs3, found %s\n' "${#packages[@]}"
+            printf '%s\n' "${packages[@]}"
+            exit 1
+          fi
+          cp "${packages[0]}" "$RUNNER_TEMP/randomtv-output/RandomTV.cs3"
+          python3 - <<'PYCODE'
+          import json, os, pathlib, zipfile
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'randomtv-output'
+          repo = os.environ['GITHUB_REPOSITORY']
+          base = f'https://raw.githubusercontent.com/{repo}/builds'
+          package = out / 'RandomTV.cs3'
+          with zipfile.ZipFile(package) as archive:
+              assert 'classes.dex' in archive.namelist(), 'Missing compiled classes'
+              manifest = json.loads(archive.read('manifest.json'))
+          version = int(manifest['version'])
+          (out / 'repo.json').write_text(json.dumps({
+              'name': 'Random TV', 'description': 'Personal episode shuffle',
+              'manifestVersion': 1, 'pluginLists': [base + '/plugins.json']
+          }, indent=2) + '\n')
+          (out / 'plugins.json').write_text(json.dumps([{
+              'url': base + '/RandomTV.cs3', 'status': 1, 'version': version,
+              'apiVersion': 1, 'name': 'Random TV', 'internalName': 'RandomTV',
+              'authors': ['lilb21'], 'description': 'Choose a random episode.',
+              'repositoryUrl': f'https://github.com/{repo}', 'tvTypes': ['Movie'],
+              'language': 'en', 'fileSize': package.stat().st_size
+          }], indent=2) + '\n')
+          PYCODE
+      - name: Publish builds branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Do not add the temporary SDK checkout to the repository.
+          git worktree add --detach "$RUNNER_TEMP/randomtv-publish" HEAD
+          cd "$RUNNER_TEMP/randomtv-publish"
+          if git ls-remote --exit-code --heads origin builds > /dev/null; then
+            git fetch origin refs/heads/builds
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan builds
+          fi
+          cp "$RUNNER_TEMP/randomtv-output/"* .
+          git add -- RandomTV.cs3 repo.json plugins.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish Random TV extension'
+          git push origin HEAD:refs/heads/builds
