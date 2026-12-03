@@ -15,15 +15,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: recloudstream/TestPlugins
-          ref: master
+          ref: d87d65a16e1a1a7e895993b4e254dc00f0519dff
           path: sdk-template
           persist-credentials: false
       - name: Prepare template and Android SDK
@@ -33,6 +33,36 @@ jobs:
           cp -R RandomTV sdk-template/RandomTV
           chmod +x sdk-template/gradlew
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          root = Path('sdk-template/build.gradle.kts')
+          text = root.read_text()
+          old = 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0'
+          assert old in text, 'Unexpected SDK template compiler version'
+          root.write_text(text.replace(old, 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.0'))
+          module = Path('sdk-template/RandomTV/build.gradle.kts')
+          text = module.read_text()
+          module.write_text(text + '\n' + 'dependencies { add("compileOnly", "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2") }' + '\n')
+          source = Path('sdk-template/RandomTV/src/main/kotlin/com/lilb21/randomtv/RandomTVPlugin.kt')
+          text = source.read_text()
+          text = text.replace('import kotlinx.coroutines.CancellationException', 'import java.util.concurrent.CancellationException\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.withContext\nimport java.net.HttpURLConnection\nimport java.net.URL')
+          old = 'val response = app.get(configUrl, cacheTime = 0)\n            if (response.code == 200) response.text else defaults'
+          new = '''withContext(Dispatchers.IO) {
+                          val connection = URL(configUrl).openConnection() as HttpURLConnection
+                          try {
+                              connection.connectTimeout = 8000
+                              connection.readTimeout = 8000
+                              connection.useCaches = false
+                              if (connection.responseCode == 200) {
+                                  connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                              } else defaults
+                          } finally {
+                              connection.disconnect()
+                          }
+                      }'''
+          assert old in text, 'Unexpected RandomTV source version'
+          source.write_text(text.replace(old, new))
+          PYCODE
       - name: Compile extension
         working-directory: sdk-template
         run: ./gradlew --no-daemon :RandomTV:make --stacktrace
@@ -69,6 +99,12 @@ jobs:
               'language': 'en', 'fileSize': package.stat().st_size
           }], indent=2) + '\n')
           PYCODE
+      - name: Save compiled repository as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RandomTV-repository
+          path: ${{ runner.temp }}/randomtv-output/
+          if-no-files-found: error
       - name: Publish builds branch
         run: |
           set -euo pipefail
