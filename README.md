@@ -9,4 +9,11 @@ https://raw.githubusercontent.com/joemama12272/Random-TV/builds/repo.json
 
 Edit `shows.txt` on your default branch using the GitHub editor. Changes are read on each episode selection. Network failures use built-in defaults. Season ranges are inclusive and comma-separated ranges are supported.
 
+Current Shows // (Seasons)
+Family G // 1-12
+Malcolm in the M // 1-3
+T Simpsons // 1-20
+Everybody H Chris // 1-3
+
+
 Select Random TV in CloudStream, open Random Episode and press Play. Each configured show is equally likely if all are available. The tile is presented as a movie, so keep movie content enabled. This prototype is not compiled or device-tested; exact provider compatibility, repeat selection and playback still require testing. The build uses the upstream TestPlugins master template and its pre-release API, not a verified 4.9.1 SDK. If the workflow fails, inspect its log. For later extension code updates increment `version` in RandomTV/build.gradle.kts.
