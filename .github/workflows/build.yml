@@ -61,7 +61,24 @@ jobs:
                           }
                       }'''
           assert old in text, 'Unexpected RandomTV source version'
-          source.write_text(text.replace(old, new))
+          text = text.replace(old, new)
+          # Call the same paginated search API CloudStream itself uses.
+          old_search = 'api.search(choice.title).orEmpty()'
+          assert old_search in text, 'Unexpected search implementation'
+          text = text.replace(old_search, 'api.search(choice.title, 1)?.items.orEmpty()')
+          # Fresh URLs on each homepage refresh avoid CloudStream's load cache.
+          text = text.replace('"$mainUrl/random", TvType.Movie', '"$mainUrl/random/${java.util.UUID.randomUUID()}", TvType.Movie')
+          # Add a fresh shuffle tile to the selected episode's details page.
+          text = text.replace('posterUrl = show.posterUrl', 'posterUrl = show.posterUrl\n                    recommendations = listOf(tile())')
+          # NotImplementedError is an Error, not an Exception.
+          text = text.replace('failures += "${choice.title}: ${e.message}"\n            }', 'failures += "${choice.title}: ${e.message}"\n            } catch (e: NotImplementedError) {\n                failures += "${choice.title}: StreamPlay API operation not implemented (${e.message})"\n            }')
+          source.write_text(text)
+          # Increase the extension version so existing installations can update.
+          module_text = module.read_text()
+          import re
+          module_text, count = re.subn(r'(?m)^version\s*=\s*1\s*$', 'version = 2', module_text)
+          assert count == 1, 'Expected original module version 1'
+          module.write_text(module_text)
           PYCODE
       - name: Compile extension
         working-directory: sdk-template
