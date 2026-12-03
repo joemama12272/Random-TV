@@ -2,7 +2,7 @@
   {
     "url": "https://raw.githubusercontent.com/joemama12272/Random-TV/builds/RandomTV.cs3",
     "status": 1,
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "name": "Random TV",
     "internalName": "RandomTV",
@@ -15,7 +15,7 @@
       "Movie"
     ],
     "language": "en",
-    "fileSize": 13914,
-    "fileHash": "ed20126461f280c589ade73ad812079135111e0135efeca1e963b9e636d464e2"
+    "fileSize": 14307,
+    "fileHash": "f243cdc8d67f760fc4e0c2dec5d530f5e2b137b4c28d771c6e4c478af2fc476c"
   }
 ]
