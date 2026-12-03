@@ -42,7 +42,7 @@ jobs:
           root.write_text(text.replace(old, 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.0'))
           module = Path('sdk-template/RandomTV/build.gradle.kts')
           text = module.read_text()
-          module.write_text(text + '\n' + 'dependencies { add("compileOnly", "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2") }' + '\n')
+          module.write_text(text + '\n' + 'dependencies { add("compileOnly", "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.7.1") }' + '\n')
           source = Path('sdk-template/RandomTV/src/main/kotlin/com/lilb21/randomtv/RandomTVPlugin.kt')
           text = source.read_text()
           text = text.replace('import kotlinx.coroutines.CancellationException', 'import java.util.concurrent.CancellationException\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.withContext\nimport java.net.HttpURLConnection\nimport java.net.URL')
@@ -78,7 +78,7 @@ jobs:
           fi
           cp "${packages[0]}" "$RUNNER_TEMP/randomtv-output/RandomTV.cs3"
           python3 - <<'PYCODE'
-          import json, os, pathlib, zipfile
+          import hashlib, json, os, pathlib, zipfile
           out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'randomtv-output'
           repo = os.environ['GITHUB_REPOSITORY']
           base = f'https://raw.githubusercontent.com/{repo}/builds'
@@ -96,7 +96,8 @@ jobs:
               'apiVersion': 1, 'name': 'Random TV', 'internalName': 'RandomTV',
               'authors': ['joemama12272'], 'description': 'Choose a random episode.',
               'repositoryUrl': f'https://github.com/{repo}', 'tvTypes': ['Movie'],
-              'language': 'en', 'fileSize': package.stat().st_size
+              'language': 'en', 'fileSize': package.stat().st_size,
+              'fileHash': hashlib.sha256(package.read_bytes()).hexdigest()
           }], indent=2) + '\n')
           PYCODE
       - name: Save compiled repository as artifact
