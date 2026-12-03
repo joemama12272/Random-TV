@@ -55,7 +55,9 @@ class RandomTV : MainAPI() {
     private fun provider(): MainAPI = APIHolder.getApiFromNameNull("StreamPlay")
         ?: error("StreamPlay is not loaded. Install and enable it first.")
 
-    private fun tile() = newMovieSearchResponse("Random Episode", "$mainUrl/random", TvType.Movie) { }
+    private fun tile() = newMovieSearchResponse("Random Episode", "$mainUrl/random", TvType.Movie) {
+    posterUrl = "https://raw.githubusercontent.com/joemama12272/Random-TV/main/randomtv-poster.png"
+}
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse =
         newHomePageResponse(request, if (page == 1) listOf(tile()) else emptyList(), false)
