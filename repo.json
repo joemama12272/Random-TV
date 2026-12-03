@@ -1,0 +1,8 @@
+{
+  "name": "Random TV",
+  "description": "Personal episode shuffle",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/joemama12272/Random-TV/builds/plugins.json"
+  ]
+}
