@@ -2,10 +2,10 @@
 
 For CloudStream 4.9.1. Keep your compatible provider installed. Only use media you are authorised to access. No independent streaming sources are supplied.
 
-Upload all files and directories in this package to the root of the public `lilb21/random-tv-show` GitHub repository. Preserve the `.github` folder. GitHub Actions builds and publishes the extension to `builds`; no PC Android SDK needed. Under Settings > Actions > General, enable Actions and read/write workflow permissions if needed. If no automatic run starts, use Actions > Build Random TV > Run workflow.
+Upload all files and directories in this package to the root of the public `joemama12272/Random-TV` GitHub repository. Preserve the `.github` folder. GitHub Actions builds and publishes the extension to `builds`; no PC Android SDK needed. Under Settings > Actions > General, enable Actions and read/write workflow permissions if needed. If no automatic run starts, use Actions > Build Random TV > Run workflow.
 
 Install only after the build and publish steps succeed:
-https://raw.githubusercontent.com/lilb21/random-tv-show/builds/repo.json
+https://raw.githubusercontent.com/joemama12272/Random-TV/builds/repo.json
 
 Edit `shows.txt` on your default branch using the GitHub editor. Changes are read on each episode selection. Network failures use built-in defaults. Season ranges are inclusive and comma-separated ranges are supported.
 

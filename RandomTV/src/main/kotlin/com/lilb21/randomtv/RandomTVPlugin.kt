@@ -16,12 +16,12 @@ class RandomTVPlugin : Plugin() {
 
 class RandomTV : MainAPI() {
     override var name = "Random TV"
-    override var mainUrl = "https://github.com/lilb21/random-tv-show"
+    override var mainUrl = "https://github.com/joemama12272/Random-TV"
     override var lang = "en"
     override val hasMainPage = true
     override val supportedTypes = setOf(TvType.Movie)
     override val mainPage = mainPageOf("random" to "Shuffle")
-    private val configUrl = "https://raw.githubusercontent.com/lilb21/random-tv-show/HEAD/shows.txt"
+    private val configUrl = "https://raw.githubusercontent.com/joemama12272/Random-TV/HEAD/shows.txt"
     private val defaults = """
         Family Guy | 1-12
         Malcolm in the Middle | 1-3

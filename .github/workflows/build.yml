@@ -64,7 +64,7 @@ jobs:
           (out / 'plugins.json').write_text(json.dumps([{
               'url': base + '/RandomTV.cs3', 'status': 1, 'version': version,
               'apiVersion': 1, 'name': 'Random TV', 'internalName': 'RandomTV',
-              'authors': ['lilb21'], 'description': 'Choose a random episode.',
+              'authors': ['joemama12272'], 'description': 'Choose a random episode.',
               'repositoryUrl': f'https://github.com/{repo}', 'tvTypes': ['Movie'],
               'language': 'en', 'fileSize': package.stat().st_size
           }], indent=2) + '\n')
